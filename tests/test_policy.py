@@ -1,7 +1,7 @@
 import pytest
 
-from google_mcp import policy
-from google_mcp.errors import ToolError
+from google_sa_mcp import policy
+from google_sa_mcp.errors import ToolError
 
 
 def test_docs_allowed_and_refused():

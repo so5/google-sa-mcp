@@ -8,7 +8,7 @@ from .workspace import Workspace
 
 
 def main(argv=None) -> None:
-    p = argparse.ArgumentParser(prog="google-mcp", description="Google Drive/Docs/Sheets/Slides MCP server (stdio)")
+    p = argparse.ArgumentParser(prog="google-sa-mcp", description="Google Drive/Docs/Sheets/Slides MCP server (stdio)")
     p.add_argument("--profile", required=True, help="profile name (<config dir>/profiles/NAME.json)")
     p.add_argument("--workspace", required=True, help="absolute path of the directory local files may be "
                    "read from / written to")

@@ -6,12 +6,12 @@
 ## 実装の前提(案)
 
 - Python と公式の `mcp` SDK、stdio。既存のコード(Drive API の呼び出し、ID の取り出し、拒否リスト)を再利用するため。
-- 起動: `google-mcp --profile NAME [--workspace DIR]`。環境変数 `GOOGLE_MCP_CONFIG_DIR` で設定ディレクトリを上書きする。
+- 起動: `google-sa-mcp --profile NAME [--workspace DIR]`。環境変数 `GOOGLE_SA_MCP_CONFIG_DIR` で設定ディレクトリを上書きする。
 - `--workspace` は、ローカルのファイルを読み書きしてよい範囲。**必須の引数(絶対パス)**。agy は、MCP を、プロジェクトのディレクトリではなく、agy 自身のカレントディレクトリで起動するため(実機で確認、2026-11-28)、カレントディレクトリには頼らない。
 
 ## 設定
 
-設定ディレクトリ(既定は `~/.config/google-mcp/`)の構成(案):
+設定ディレクトリ(既定は `~/.config/google-sa-mcp/`)の構成(案):
 
 ```
 <config>/

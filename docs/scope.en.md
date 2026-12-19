@@ -49,7 +49,7 @@ There is no release with stage 1 alone: **the first release comes after stage 2 
 
 ## Configuration
 
-- **Config directory:** the MCP owns the default location (e.g. `~/.config/google-mcp/`), overridable with the environment variable `GOOGLE_MCP_CONFIG_DIR`. It holds profiles (SA key location, etc.) and the action log. The MCP defines the format.
+- **Config directory:** the MCP owns the default location (e.g. `~/.config/google-sa-mcp/`), overridable with the environment variable `GOOGLE_SA_MCP_CONFIG_DIR`. It holds profiles (SA key location, etc.) and the action log. The MCP defines the format.
 - **Profile selection:** fixed at launch by an argument (`--profile NAME`). Tools do not take a profile argument, so the agent cannot switch profiles.
 - **Binding to projects:** each agent's per-project MCP registration (agy: `<project>/.agents/mcp_config.json`; Claude Code: `.mcp.json`) carries `--profile NAME`. The same program is registered per project with a different profile. A project that needs several SAs registers them under different names (tool names differ, so permissions can differ).
 - **UI-driven configuration:** distribution forms that use MCPB `user_config` or Claude Code plugin `userConfig` are a later-stage question. The server itself stays configurable by arguments and environment variables.

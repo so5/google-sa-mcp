@@ -6,11 +6,11 @@ import httplib2
 import pytest
 from googleapiclient.errors import HttpError
 
-from google_mcp import drive, office
-from google_mcp.config import Config
-from google_mcp.errors import ToolError, api_error_message
-from google_mcp.server import App, build_server
-from google_mcp.workspace import Workspace
+from google_sa_mcp import drive, office
+from google_sa_mcp.config import Config
+from google_sa_mcp.errors import ToolError, api_error_message
+from google_sa_mcp.server import App, build_server
+from google_sa_mcp.workspace import Workspace
 
 FID = "1AbCdEfGhIjKlMnOpQrStUv"
 DEST = "1ZyXwVuTsRqPoNmLkJiHgFe"

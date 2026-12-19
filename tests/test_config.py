@@ -4,10 +4,10 @@ import sys
 
 import pytest
 
-from google_mcp import config as C
-from google_mcp.ids import extract_id
-from google_mcp.errors import ToolError
-from google_mcp.workspace import Workspace
+from google_sa_mcp import config as C
+from google_sa_mcp.ids import extract_id
+from google_sa_mcp.errors import ToolError
+from google_sa_mcp.workspace import Workspace
 
 
 def write(path, data, mode=0o600):

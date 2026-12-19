@@ -6,12 +6,12 @@ The starting point is to carry the behavior of `tools/gdrive_cli.py` in [agy-sla
 ## Implementation assumptions (proposal)
 
 - Python with the official `mcp` SDK, over stdio, to reuse the existing code (Drive API calls, ID extraction, deny list).
-- Launch: `google-mcp --profile NAME [--workspace DIR]`. The environment variable `GOOGLE_MCP_CONFIG_DIR` overrides the config directory.
+- Launch: `google-sa-mcp --profile NAME [--workspace DIR]`. The environment variable `GOOGLE_SA_MCP_CONFIG_DIR` overrides the config directory.
 - `--workspace` is the range in which local files may be read or written. **A required argument (absolute path)**: agy starts MCP servers in agy's own current directory, not the project directory (verified on a real agy, 2026-11-28), so the current directory is not relied on.
 
 ## Configuration
 
-Layout of the config directory (default `~/.config/google-mcp/`), proposed:
+Layout of the config directory (default `~/.config/google-sa-mcp/`), proposed:
 
 ```
 <config>/

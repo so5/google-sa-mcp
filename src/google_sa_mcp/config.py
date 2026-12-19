@@ -40,8 +40,8 @@ class Profile:
 
 
 def config_dir() -> str:
-    return os.environ.get("GOOGLE_MCP_CONFIG_DIR") or os.path.join(
-        os.path.expanduser("~"), ".config", "google-mcp")
+    return os.environ.get("GOOGLE_SA_MCP_CONFIG_DIR") or os.path.join(
+        os.path.expanduser("~"), ".config", "google-sa-mcp")
 
 
 def _check_not_writable_by_others(path: str) -> None:

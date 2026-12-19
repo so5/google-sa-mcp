@@ -54,7 +54,7 @@ def _guarded(app: App, name: str, fn):
 
 
 def build_server(app: App) -> MCPServer:
-    mcp = MCPServer("google-mcp", instructions=(
+    mcp = MCPServer("google-sa-mcp", instructions=(
         "Google Drive, Docs, Sheets and Slides for a service account. The service account sees only what a human "
         "shared with it. It has no storage quota: it cannot create files in My Drive (creating/copying works only "
         "in a shared drive); ask a human to create an empty file and share it as Editor. Docs, Sheets and Slides "

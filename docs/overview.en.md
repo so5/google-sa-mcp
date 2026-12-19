@@ -8,7 +8,7 @@ It offers 30 tools for Google Drive, Docs, Sheets and Slides over stdio MCP. It 
 
 The usual way to let an AI agent touch Google files is to hand it a person's OAuth token. That token reaches the person's whole Drive, so "just this folder" is impossible, and you take on consent screens, app verification and `refresh_token` expiry.
 
-google-mcp runs on a **service account (SA) key alone**.
+google-sa-mcp runs on a **service account (SA) key alone**.
 
 - The agent sees only what you shared with the SA's email address.
 - Share as Viewer for read-only, Commenter for comments only, Editor for editing.
@@ -43,20 +43,20 @@ google-mcp runs on a **service account (SA) key alone**.
 
 ```
 pip install .
-google-mcp --profile NAME --workspace /absolute/path/of/the/project
+google-sa-mcp --profile NAME --workspace /absolute/path/of/the/project
 ```
 
 1. Create an SA in Google Cloud, issue a JSON key, and enable the Drive, Docs, Sheets and Slides APIs.
 2. Share the folders or files you want the agent to see with the SA's email address.
-3. Put the key location in the profile `~/.config/google-mcp/profiles/NAME.json`: `{"credentials": {"file": "/path/to/sa-key.json"}}`. The key can also come from a command (e.g. a password manager).
+3. Put the key location in the profile `~/.config/google-sa-mcp/profiles/NAME.json`: `{"credentials": {"file": "/path/to/sa-key.json"}}`. The key can also come from a command (e.g. a password manager).
 4. Register it with your agent as an MCP server. For agy (`<project>/.agents/mcp_config.json`):
-   `{"mcpServers": {"google": {"command": "/path/to/.venv/bin/google-mcp", "args": ["--profile", "NAME", "--workspace", "/path/to/project"]}}}`
+   `{"mcpServers": {"google-sa-mcp": {"command": "/path/to/.venv/bin/google-sa-mcp", "args": ["--profile", "NAME", "--workspace", "/path/to/project"]}}}`
 
 See the [README](../README.md), [scope.en.md](scope.en.md) and [design.en.md](design.en.md) for details.
 
 ## With agy-slack-bridge
 
-[agy-slack-bridge](https://github.com/so5/agy-slack-bridge) drives agy from Slack. Its `setup_agy_project.py` configures the google-mcp registration, permissions and key location per project. A write tool runs once, and only when you press the approval button in Slack.
+[agy-slack-bridge](https://github.com/so5/agy-slack-bridge) drives agy from Slack. Its `setup_agy_project.py` configures the google-sa-mcp registration, permissions and key location per project. A write tool runs once, and only when you press the approval button in Slack.
 
 ## License
 

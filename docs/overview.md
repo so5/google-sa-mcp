@@ -8,7 +8,7 @@ Google Drive、ドキュメント、スプレッドシート、スライドの 3
 
 AI エージェントに Google のファイルを扱わせる一般的な方法は、人の OAuth トークンを渡すことです。でも、このトークンはその人の Drive 全体に届きます。「このフォルダだけ」という制限ができません。同意画面、アプリの公開審査、`refresh_token` の失効といった運用の負担もあります。
 
-google-mcp は、**サービスアカウント(SA)の鍵だけ**で動きます。
+google-sa-mcp は、**サービスアカウント(SA)の鍵だけ**で動きます。
 
 - SA のメールアドレスに共有したフォルダやファイルだけが、エージェントに見えます。
 - 「閲覧者」で共有すれば読み取りだけ、「コメント可」ならコメントだけ、「編集者」なら編集もできます。
@@ -43,20 +43,20 @@ google-mcp は、**サービスアカウント(SA)の鍵だけ**で動きます�
 
 ```
 pip install .
-google-mcp --profile NAME --workspace /absolute/path/of/the/project
+google-sa-mcp --profile NAME --workspace /absolute/path/of/the/project
 ```
 
 1. Google Cloud で SA を作り、鍵(JSON)を発行します。Drive、Docs、Sheets、Slides の API を有効にします。
 2. エージェントに見せたいフォルダやファイルを、SA のメールアドレスに共有します。
-3. プロファイル `~/.config/google-mcp/profiles/NAME.json` に、鍵の場所を書きます。`{"credentials": {"file": "/path/to/sa-key.json"}}` です。鍵はコマンド(パスワードマネージャーなど)からも取得できます。
+3. プロファイル `~/.config/google-sa-mcp/profiles/NAME.json` に、鍵の場所を書きます。`{"credentials": {"file": "/path/to/sa-key.json"}}` です。鍵はコマンド(パスワードマネージャーなど)からも取得できます。
 4. エージェントに MCP サーバーとして登録します。agy の例(`<project>/.agents/mcp_config.json`):
-   `{"mcpServers": {"google": {"command": "/path/to/.venv/bin/google-mcp", "args": ["--profile", "NAME", "--workspace", "/path/to/project"]}}}`
+   `{"mcpServers": {"google-sa-mcp": {"command": "/path/to/.venv/bin/google-sa-mcp", "args": ["--profile", "NAME", "--workspace", "/path/to/project"]}}}`
 
 設定の詳細は [README](../README.md)、仕様は [scope.md](scope.md)、設計は [design.md](design.md) を見てください。
 
 ## agy-slack-bridge との連携
 
-[agy-slack-bridge](https://github.com/so5/agy-slack-bridge) は、Slack から agy を操作するブリッジです。`setup_agy_project.py` が、プロジェクトごとに google-mcp の登録、権限、SA の鍵の置き場所までを設定します。書き込みのツールは、Slack の承認ボタンを押したときだけ、1 回だけ実行されます。
+[agy-slack-bridge](https://github.com/so5/agy-slack-bridge) は、Slack から agy を操作するブリッジです。`setup_agy_project.py` が、プロジェクトごとに google-sa-mcp の登録、権限、SA の鍵の置き場所までを設定します。書き込みのツールは、Slack の承認ボタンを押したときだけ、1 回だけ実行されます。
 
 ## ライセンス
 
