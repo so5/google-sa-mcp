@@ -228,3 +228,13 @@ def test_search_covers_shared_drives_but_folder_list_is_unchanged(tmp_path):
     svc.files().list.reset_mock()
     drive.list_folder(app, FID)
     assert "corpora" not in svc.files().list.call_args.kwargs
+
+
+def test_every_argument_has_a_description_and_drive_search_says_what_it_cannot_do(tmp_path):
+    tools = {t.name: t for t in asyncio.run(build_server(make_app(tmp_path)).list_tools())}
+    missing = [f"{n}.{a}" for n, t in tools.items() for a, spec in t.input_schema.get("properties", {}).items()
+               if not spec.get("description")]
+    assert not missing, missing
+    search = tools["drive_search"]
+    assert "OR" in search.input_schema["properties"]["name"]["description"]
+    assert "once per word" in search.description
