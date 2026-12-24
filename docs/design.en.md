@@ -35,7 +35,7 @@ Layout of the config directory (default `~/.config/google-sa-mcp/`), proposed:
 - Local files are read and written only inside `--workspace` (symlinks resolved before checking). Downloads go to `<workspace>/scratch/gdrive/`, fixed and not selectable.
 - Delete and changing sharing permissions are not implemented (move is).
 - Failures are returned with `isError`. For Google API errors, status, `reason` and `message` are returned, minus secrets (scope).
-- Every call appends one line to `actions.log` (time, profile, tool, success, target ID). Content such as bodies is not recorded.
+- Every call appends one line to `actions.log` (time, profile, tool, success, target ID). Content such as bodies is not recorded. Only with `log_errors` in `config.json` does a failed line also carry the error message (masked, at most 2000 characters; for debugging, off by default).
 - Read tools carry the MCP tool annotation `readOnlyHint: true` (information for client display, not a safety basis).
 - Returned text is cut at `MAX_READ_CHARS` (default 200,000) and the cut is stated.
 - Tool names carry a service prefix (`drive_`, `docs_`, `sheets_`, `slides_`).
@@ -145,6 +145,7 @@ Request type names are the ones in Google's API reference. At implementation tim
   - `max_download_bytes` (default 50 MB): cap for saving by `drive_download` and `drive_export_pdf`; above it, refuse without saving.
   - `max_upload_bytes` (default 50 MB): cap for `drive_upload` and `drive_update`.
   - `batch_max_requests` (default 100): `requests` per `*_batch_update` call.
+  - `log_errors` (default `false`): keep the error message of failed calls in `actions.log`.
   - The `*_batch_update` allowlist is not here (stays built in).
 - **Retries:** reads retry on `429` and `5xx` with exponential backoff (up to 3 times). Writes are not retried (`batchUpdate` etc. could be applied twice). Failures are returned as errors as they are.
 - **`--workspace`:** required (absolute path). Bridge contract: registration writes the project's absolute path into `--workspace`.

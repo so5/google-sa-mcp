@@ -203,6 +203,36 @@ def test_server_end_to_end_errors_and_log(tmp_path):
     assert (tmp_path / "cfg" / "actions.log").stat().st_mode & 0o777 == 0o600
 
 
+def test_log_errors_keeps_a_failed_calls_message_masked_and_cut_and_is_off_by_default(tmp_path):
+    svc = MagicMock()
+    secret = "Bearer abc.def ya29.TOKEN https://x.example/a?key=K1&sig=S1\n-----BEGIN PRIVATE KEY-----\nMIIE\n"
+    svc.files().get().execute.side_effect = http_error(400, {"error": {"message": secret + "x" * 5000}})
+    log = tmp_path / "cfg" / "actions.log"
+
+    def last():
+        return json.loads(log.read_text().splitlines()[-1])
+
+    app = make_app(tmp_path, drive=svc)
+    with pytest.raises(Exception):
+        call(build_server(app), "drive_meta", {"file_id": FID})
+    assert "error" not in last()
+    app.config.log_errors = True
+    with pytest.raises(Exception):
+        call(build_server(app), "drive_meta", {"file_id": FID})
+    error = last()["error"]
+    assert error.startswith("Google API error: status=400") and len(error) <= 2000 + len("…(cut)")
+    for hidden in ("abc.def", "TOKEN", "K1", "S1", "MIIE"):
+        assert hidden not in error
+    assert len(log.read_text().splitlines()) == 2                      # one record per line
+    with pytest.raises(Exception):
+        call(build_server(app), "drive_meta", {"file_id": "bad"})      # our own refusals are kept too
+    assert "not a valid Drive ID" in last()["error"]
+    svc.files().get().execute.side_effect = None
+    svc.files().get().execute.return_value = {"id": FID, "name": "content"}
+    call(build_server(app), "drive_meta", {"file_id": FID})
+    assert last()["ok"] is True and "error" not in last()
+
+
 def test_read_tools_are_annotated_read_only(tmp_path):
     tools = {t.name: t for t in asyncio.run(build_server(make_app(tmp_path)).list_tools())}
     for n in ("drive_list", "drive_read", "drive_export_pdf", "drive_comments_list", "docs_read", "sheets_read",

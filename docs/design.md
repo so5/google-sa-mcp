@@ -35,7 +35,7 @@
 - ローカルのファイルは、`--workspace` の中だけを読み書きする(シンボリックリンクを解決した上で判定する)。ダウンロード先は、`<workspace>/scratch/gdrive/` に固定し、指定させない。
 - 削除と、共有の権限の変更は、実装しない(移動は実装する)。
 - 失敗は、`isError` で返す。Google API のエラーは、秘密を除いて、ステータス、`reason`、`message` を返す(scope.md)。
-- 実行のたびに、`actions.log` に 1 行記録する(時刻、プロファイル、ツール名、成否、対象の ID)。本文などの中身は記録しない。
+- 実行のたびに、`actions.log` に 1 行記録する(時刻、プロファイル、ツール名、成否、対象の ID)。本文などの中身は記録しない。`config.json` の `log_errors` が有効なときだけ、失敗した行にエラーの本文(伏せ字と 2000 文字の上限あり)を加える(デバッグ用。既定は無効)。
 - 読み取りのツールには、MCP のツールの注釈 `readOnlyHint: true` を付ける(クライアントの表示のための情報で、安全の根拠にはしない)。
 - テキストの返却は、`MAX_READ_CHARS`(既定 200,000 文字)で切り、切ったことを明記する。
 - ツール名は、サービスの接頭辞を付ける(`drive_`、`docs_`、`sheets_`、`slides_`)。
@@ -145,6 +145,7 @@
   - `max_download_bytes`(既定 50 MB): `drive_download` と `drive_export_pdf` の保存の上限。超えるときは、保存せずに拒否する。
   - `max_upload_bytes`(既定 50 MB): `drive_upload` と `drive_update` の上限。
   - `batch_max_requests`(既定 100): `*_batch_update` の 1 回あたりの `requests` の数。
+  - `log_errors`(既定 `false`): 失敗した呼び出しのエラー本文を `actions.log` に残す。
   - 許可リスト(`*_batch_update`)は、ここに置かない(組み込みのまま)。
 - **再試行:** 読み取りは、`429` と `5xx` で、指数バックオフ(最大 3 回)で再試行する。書き込みは、再試行しない(`batchUpdate` などは、二重に適用される恐れがあるため)。失敗は、そのままエラーで返す。
 - **`--workspace`:** 必須(絶対パス)。ブリッジの契約: 登録時に、プロジェクトの絶対パスを `--workspace` に書く。

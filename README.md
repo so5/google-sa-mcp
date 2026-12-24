@@ -18,7 +18,8 @@ google-sa-mcp --profile NAME --workspace /absolute/path/of/the/project
 - `--profile`: `~/.config/google-sa-mcp/profiles/NAME.json`(環境変数 `GOOGLE_SA_MCP_CONFIG_DIR` で場所を変更)。
 - `--workspace`: ローカルのファイルを読み書きしてよい範囲(絶対パス、必須)。ダウンロードは `<workspace>/scratch/gdrive/` に保存します。
 - プロファイル: `{"credentials": {"file": "/path/to/sa-key.json"}}` または `{"credentials": {"command": ["op", "read", "..."]}}`(標準出力に SA の鍵の JSON を出すコマンド)。
-- `config.json`(任意): `upload_deny`、`max_read_chars`、`max_download_bytes`、`max_upload_bytes`、`batch_max_requests`。
+- `config.json`(任意): `upload_deny`、`max_read_chars`、`max_download_bytes`、`max_upload_bytes`、`batch_max_requests`、`log_errors`。
+  - `"log_errors": true`(デバッグ用。既定は `false`): 失敗した呼び出しの記録(`actions.log`)に、エラーの本文(`error`、2000 文字まで)を残します。成功した呼び出しの中身は残しません。秘密鍵・アクセストークン・URL のクエリの形のものは伏せますが、Google API のエラーにはリクエストの一部(文書の本文の断片など)が含まれることがあり、それは残ります。`actions.log` はエージェントが書ける場所にあり得るので、この内容を信頼して処理する仕組みは作らないでください。
 - エージェントへの登録の例(agy の `.agents/mcp_config.json`): `{"mcpServers": {"google-sa-mcp": {"command": "/path/to/.venv/bin/google-sa-mcp", "args": ["--profile", "NAME", "--workspace", "/path/to/project"]}}}`
 
 SA は自分の容量を持たないため、**マイドライブには新規作成とコピーができません**(共有ドライブの中だけ)。人が空のファイルを作って SA に編集者で共有し、SA が更新する使い方が基本です。詳しくは [docs/scope.md](docs/scope.md)。

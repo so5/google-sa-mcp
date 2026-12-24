@@ -50,24 +50,28 @@ def _guarded(app: App, name: str, fn):
     @functools.wraps(fn)
     def inner(*args, **kwargs):
         target = {k: v for k, v in kwargs.items() if k.endswith("_id") and isinstance(v, str)}
+        def failed(message: str) -> str:
+            log_action(app.config_dir, app.profile_name, name, False, target,
+                       message if app.config.log_errors else None)
+            return message
+
         try:
             result = fn(*args, **kwargs)
-        except ToolError:
-            log_action(app.config_dir, app.profile_name, name, False, target)
+        except ToolError as e:
+            failed(str(e))
             raise
         except ConfigError as e:
-            log_action(app.config_dir, app.profile_name, name, False, target)
-            raise ToolError(f"configuration problem: {e}") from None
+            raise ToolError(failed(f"configuration problem: {e}")) from None
         except Exception as e:  # noqa: BLE001 - mapped below, anything unknown is re-raised as a crash
             from google.auth.exceptions import RefreshError
             from googleapiclient.errors import HttpError
 
-            log_action(app.config_dir, app.profile_name, name, False, target)
             if isinstance(e, HttpError):
-                raise ToolError(api_error_message(e)) from None
+                raise ToolError(failed(api_error_message(e))) from None
             if isinstance(e, RefreshError):
-                raise ToolError("could not get an access token for the service account; check the key in the "
-                                "profile (it may be disabled or deleted)") from None
+                raise ToolError(failed("could not get an access token for the service account; check the key in "
+                                       "the profile (it may be disabled or deleted)")) from None
+            failed(f"{e.__class__.__name__}: {e}")
             raise
         log_action(app.config_dir, app.profile_name, name, True, target)
         return result

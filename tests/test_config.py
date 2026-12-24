@@ -113,3 +113,9 @@ def test_workspace_must_be_absolute_and_download(tmp_path):
     ws = Workspace(str(tmp_path))
     p = ws.save_download("../../evil name.pdf", b"x")
     assert p == str(tmp_path / "scratch" / "gdrive" / "evil_name.pdf")
+
+
+def test_log_errors_is_a_boolean_and_off_by_default():
+    assert C.parse_config({}).log_errors is False and C.parse_config({"log_errors": True}).log_errors is True
+    with pytest.raises(C.ConfigError):
+        C.parse_config({"log_errors": "yes"})

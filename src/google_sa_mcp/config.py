@@ -29,6 +29,7 @@ class Config:
     max_download_bytes: int = 50 * 1024 * 1024
     max_upload_bytes: int = 50 * 1024 * 1024
     batch_max_requests: int = 100
+    log_errors: bool = False
 
 
 @dataclass
@@ -77,7 +78,8 @@ def _pos_int(value, what: str) -> int:
 
 
 def parse_config(data: dict) -> Config:
-    known = {"upload_deny", "max_read_chars", "max_download_bytes", "max_upload_bytes", "batch_max_requests"}
+    known = {"upload_deny", "max_read_chars", "max_download_bytes", "max_upload_bytes", "batch_max_requests",
+             "log_errors"}
     unknown = set(data) - known
     if unknown:
         raise ConfigError(f"config.json has unknown keys: {sorted(unknown)}")
@@ -92,6 +94,10 @@ def parse_config(data: dict) -> Config:
     for key in ("max_read_chars", "max_download_bytes", "max_upload_bytes", "batch_max_requests"):
         if key in data:
             setattr(cfg, key, _pos_int(data[key], key))
+    if "log_errors" in data:
+        if not isinstance(data["log_errors"], bool):
+            raise ConfigError("log_errors must be true or false")
+        cfg.log_errors = data["log_errors"]
     return cfg
 
 
