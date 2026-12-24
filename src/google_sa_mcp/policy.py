@@ -82,14 +82,17 @@ def find_fetching_formula(value) -> "str | None":
 
 
 def check_batch(service: str, requests, max_requests: int, page_ids=None) -> None:
-    """Raise ToolError unless every request passes. `page_ids` (slides): callable returning the set of
-    page (slide/layout/master) object IDs; it is called only when a deleteObject is present."""
+    """Raise ToolError unless every request passes. `page_ids` (slides): callable returning the page
+    (slide/layout/master) object IDs, as a dict {objectId: what a person would call it} or a set; it is
+    called only when a deleteObject is present."""
     allowed = ALLOWED[service]
     if not isinstance(requests, list) or not requests:
         raise ToolError("requests must be a non-empty list of batchUpdate requests")
     if len(requests) > max_requests:
         raise ToolError(f"too many requests ({len(requests)}); the limit is {max_requests} per call")
     problems = []
+    slides = []              # (request index, objectId): a slide/page was to be deleted
+    unknown_type = False
     pages = None
     for i, req in enumerate(requests):
         if not isinstance(req, dict) or len(req) != 1:
@@ -97,6 +100,7 @@ def check_batch(service: str, requests, max_requests: int, page_ids=None) -> Non
             continue
         (kind, body), = req.items()
         if kind not in allowed:
+            unknown_type = True
             problems.append(f"requests[{i}]: {kind} is not allowed"
                             + (f" ({REFUSED_REASONS[kind]})" if kind in REFUSED_REASONS else ""))
             continue
@@ -109,12 +113,27 @@ def check_batch(service: str, requests, max_requests: int, page_ids=None) -> Non
             if pages is None:
                 pages = page_ids() if page_ids else set()
             oid = body.get("objectId") if isinstance(body, dict) else None
-            if not oid or oid in pages:
-                problems.append(f"requests[{i}]: deleteObject on a slide/page (or without an objectId) is not "
-                                "allowed; only page elements (shapes, tables, ...) can be deleted")
-    if problems:
-        raise ToolError("batchUpdate refused:\n" + "\n".join(problems)
-                        + f"\nAllowed request types: {', '.join(sorted(allowed))}")
+            if not oid:
+                problems.append(f"requests[{i}]: deleteObject needs an objectId (the page element to delete)")
+            elif oid in pages:
+                slides.append((i, oid))
+    if not slides and not problems:
+        return
+    # What a person has to know comes first and short: the caller may cut a long message off.
+    lines = []
+    if slides:
+        names = pages if isinstance(pages, dict) else {}
+        what = ", ".join(dict.fromkeys(names.get(oid, "a slide") for _, oid in slides))
+        lines.append("Slides cannot be deleted through this server (by design). Nothing in this batch was "
+                     f"applied. A person has to delete these in the Google Slides editor: {what}.")
+        lines.append("To apply the rest, call again without "
+                     + ", ".join(f"requests[{i}] (objectId={oid})" for i, oid in slides) + ".")
+    else:
+        lines.append("batchUpdate refused. Nothing in this batch was applied.")
+    lines += problems
+    if unknown_type:
+        lines.append(f"Allowed request types: {', '.join(sorted(allowed))}")
+    raise ToolError("\n".join(lines))
 
 
 def check_cell_values(values) -> None:

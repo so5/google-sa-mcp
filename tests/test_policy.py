@@ -51,10 +51,11 @@ def test_sheets_formula_check():
 def test_slides_delete_object():
     pages = lambda: {"slide1", "layoutA"}
     policy.check_batch("slides", [{"deleteObject": {"objectId": "shape9"}}], 100, pages)
-    with pytest.raises(ToolError, match="slide/page"):
+    with pytest.raises(ToolError, match="Slides cannot be deleted"):
         policy.check_batch("slides", [{"deleteObject": {"objectId": "slide1"}}], 100, pages)
-    with pytest.raises(ToolError, match="slide/page"):
+    with pytest.raises(ToolError, match="needs an objectId") as e:
         policy.check_batch("slides", [{"deleteObject": {}}], 100, pages)
+    assert "Allowed request types" not in str(e.value) and "Nothing in this batch was applied" in str(e.value)
 
 
 def test_slides_page_ids_lazy():

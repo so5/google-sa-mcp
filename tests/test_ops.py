@@ -143,11 +143,19 @@ def test_batch_refusal_makes_no_api_call(tmp_path):
 
 def test_slides_delete_slide_refused_element_allowed(tmp_path):
     slides = MagicMock()
-    slides.presentations().get().execute.return_value = {"slides": [{"objectId": "s1"}], "layouts": [], "masters": []}
+    title = {"shape": {"placeholder": {"type": "TITLE"}, "text": {"textElements": [{"textRun": {"content": "Sum\nmary\n"}}]}}}
+    slides.presentations().get().execute.return_value = {
+        "slides": [{"objectId": "s0"}, {"objectId": "s1", "pageElements": [title]}], "layouts": [], "masters": []}
     slides.presentations().batchUpdate().execute.return_value = {"replies": [{}]}
     app = make_app(tmp_path, slides=slides)
-    with pytest.raises(ToolError, match="slide/page"):
-        office.slides_batch_update(app, FID, [{"deleteObject": {"objectId": "s1"}}])
+    with pytest.raises(ToolError) as e:
+        office.slides_batch_update(app, FID, [{"deleteObject": {"objectId": "s1"}}, {"deleteObject": {"objectId": "s0"}}])
+    message = str(e.value)
+    assert message.startswith("Slides cannot be deleted") and "Nothing in this batch was applied" in message
+    assert 'A person has to delete these in the Google Slides editor: page 2 "Sum mary", page 1.' in message
+    assert "requests[0] (objectId=s1), requests[1] (objectId=s0)" in message and "Allowed request types" not in message
+    with pytest.raises(ToolError, match="Allowed request types"):
+        office.slides_batch_update(app, FID, [{"deleteObject": {"objectId": "s1"}}, {"createImage": {}}])
     assert "applied 1" in office.slides_batch_update(app, FID, [{"deleteObject": {"objectId": "shape1"}}])
 
 

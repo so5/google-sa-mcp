@@ -166,13 +166,32 @@ def slides_replace_text(app, presentation_id: str, find: str, replace: str, matc
     return f"replaced {n} occurrence(s)"
 
 
+def _slide_title(slide: dict, limit: int = 40) -> str:
+    """The text of the slide's title placeholder, on one line; "" when it has none."""
+    for element in slide.get("pageElements", []):
+        shape = element.get("shape") or {}
+        if (shape.get("placeholder") or {}).get("type") in ("TITLE", "CENTERED_TITLE"):
+            runs = (shape.get("text") or {}).get("textElements", [])
+            title = " ".join("".join((r.get("textRun") or {}).get("content", "") for r in runs).split())
+            if title:
+                return title if len(title) <= limit else title[:limit] + "…"
+    return ""
+
+
 def slides_batch_update(app, presentation_id: str, requests: list) -> str:
     pid = extract_id(presentation_id)
 
-    def page_ids() -> set:
+    def page_ids() -> dict:
         pres = app.services.get("slides").presentations().get(
-            presentationId=pid, fields="slides.objectId,layouts.objectId,masters.objectId").execute()
-        return {p["objectId"] for k in ("slides", "layouts", "masters") for p in pres.get(k, [])}
+            presentationId=pid,
+            fields="slides(objectId,pageElements(shape(placeholder/type,text/textElements/textRun/content))),"
+                   "layouts/objectId,masters/objectId").execute()
+        pages = {p["objectId"]: "a layout" for p in pres.get("layouts", [])}
+        pages.update({p["objectId"]: "a master" for p in pres.get("masters", [])})
+        for number, slide in enumerate(pres.get("slides", []), 1):
+            title = _slide_title(slide)
+            pages[slide["objectId"]] = f'page {number} "{title}"' if title else f"page {number}"
+        return pages
 
     policy.check_batch("slides", requests, app.config.batch_max_requests, page_ids)
     res = app.services.get("slides", write=True).presentations().batchUpdate(

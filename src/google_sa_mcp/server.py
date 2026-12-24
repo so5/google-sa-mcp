@@ -254,7 +254,9 @@ def build_server(app: App) -> MCPServer:
     @tool(read=False)
     def slides_batch_update(presentation_id: SlidesId, requests: Annotated[list[dict], _d("Slides API batchUpdate request objects, e.g. [{\"createSlide\": {...}}].")]) -> str:
         """Apply Slides API batchUpdate requests (add/reorder slides, shapes, tables, text, charts ...). Only an
-        allowlist of request types is accepted; deleting slides and images are refused."""
+        allowlist of request types is accepted; images are refused. Slides themselves cannot be deleted
+        (deleteObject works on shapes, tables and other page elements only): ask a person to delete a slide in
+        the Google Slides editor, giving its page number and title."""
         return office.slides_batch_update(app, presentation_id, requests)
 
     @tool(read=False)
