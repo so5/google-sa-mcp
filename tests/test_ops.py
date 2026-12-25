@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 from unittest.mock import MagicMock
 
 import httplib2
@@ -103,7 +104,7 @@ def test_export_pdf_rejects_non_native_and_saves(tmp_path, monkeypatch):
     svc = drive_service({"name": "Report", "mimeType": "application/vnd.google-apps.spreadsheet"})
     monkeypatch.setattr(drive, "_download", lambda req: b"%PDF-1")
     path = drive.export_pdf(make_app(tmp_path, drive=svc), FID)
-    assert path.endswith("scratch/gdrive/Report.pdf") and open(path, "rb").read() == b"%PDF-1"
+    assert path.endswith(os.path.join("scratch", "gdrive", "Report.pdf")) and open(path, "rb").read() == b"%PDF-1"
 
 
 def test_read_truncates(tmp_path, monkeypatch):
@@ -200,7 +201,8 @@ def test_server_end_to_end_errors_and_log(tmp_path):
         call(server, "drive_meta", {"file_id": "bad"})
     lines = [json.loads(line) for line in (tmp_path / "cfg" / "actions.log").read_text().splitlines()]
     assert lines[0]["tool"] == "drive_meta" and lines[0]["ok"] is False and lines[0]["target"] == {"file_id": FID}
-    assert (tmp_path / "cfg" / "actions.log").stat().st_mode & 0o777 == 0o600
+    if os.name != "nt":    # Windows has no such bits
+        assert (tmp_path / "cfg" / "actions.log").stat().st_mode & 0o777 == 0o600
 
 
 def test_log_errors_keeps_a_failed_calls_message_masked_and_cut_and_is_off_by_default(tmp_path):
