@@ -11,6 +11,9 @@ from .errors import ToolError
 
 PROFILE_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 CREDENTIAL_COMMAND_TIMEOUT_SEC = 30
+# Windows has no group/other bits: Python reports every writable file as 0o666, so the permission
+# checks below would refuse every profile there. They are not made on Windows (ACLs are not looked at).
+CHECK_MODE_BITS = os.name != "nt"
 
 DENY_UPLOAD_NAMES_DEFAULT = [".env*", "*.pem", "*.key", "*.p12", "id_rsa*", "id_ed25519*",
                              "token*.json", "*credentials*.json", "*secret*", "*.kdbx"]
@@ -46,6 +49,8 @@ def config_dir() -> str:
 
 
 def _check_not_writable_by_others(path: str) -> None:
+    if not CHECK_MODE_BITS:
+        return
     for p in (path, os.path.dirname(path)):
         if os.stat(p).st_mode & (stat.S_IWGRP | stat.S_IWOTH):
             raise ConfigError(f"{p} is writable by group/other; run chmod go-w")
@@ -54,7 +59,7 @@ def _check_not_writable_by_others(path: str) -> None:
 def _read_json(path: str, what: str) -> dict:
     try:
         _check_not_writable_by_others(path)
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             data = json.load(f)
     except FileNotFoundError:
         raise
@@ -140,6 +145,8 @@ def load_profile(cdir: str, name: str) -> Profile:
 
 
 def _warn_loose(path: str) -> None:
+    if not CHECK_MODE_BITS:
+        return
     try:
         if os.stat(path).st_mode & (stat.S_IRGRP | stat.S_IROTH | stat.S_IWGRP | stat.S_IWOTH):
             print(f"warning: credential file {path} is accessible by group/other (chmod 600 recommended)",
@@ -156,7 +163,7 @@ def fetch_credential_info(profile: Profile, cdir: str) -> dict:
             path = os.path.join(cdir, path)
         _warn_loose(path)
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, encoding="utf-8-sig") as f:
                 info = json.load(f)
         except FileNotFoundError:
             raise ConfigError(f"credential file not found: {path}") from None

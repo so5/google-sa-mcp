@@ -12,7 +12,7 @@ from google_sa_mcp.workspace import Workspace
 
 def write(path, data, mode=0o600):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write(data if isinstance(data, str) else json.dumps(data))
     os.chmod(path, mode)
 
@@ -42,12 +42,31 @@ def test_profile_validation():
             C.parse_profile("p", bad)
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no group/other bits")
 def test_profile_group_writable_refused(tmp_path):
     write(tmp_path / "profiles" / "p.json", {"credentials": {"file": "k"}}, mode=0o666)
     with pytest.raises(C.ConfigError, match="writable"):
         C.load_profile(str(tmp_path), "p")
     with pytest.raises(C.ConfigError, match="profile name"):
         C.load_profile(str(tmp_path), "../x")
+
+
+def test_mode_bits_are_not_checked_where_they_mean_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(C, "CHECK_MODE_BITS", False)
+    write(tmp_path / "profiles" / "p.json", {"credentials": {"file": "k"}}, mode=0o666)
+    assert C.load_profile(str(tmp_path), "p").credentials_file == "k"
+
+
+def test_files_saved_with_a_byte_order_mark_are_read(tmp_path):
+    write(tmp_path / "config.json", "\ufeff" + json.dumps({"batch_max_requests": 5}))
+    assert C.load_config(str(tmp_path)).batch_max_requests == 5
+
+
+@pytest.mark.skipif(os.name != "nt", reason="drive letters")
+def test_a_path_on_another_drive_is_outside_the_workspace(tmp_path):
+    other = "Z:" if not str(tmp_path).upper().startswith("Z:") else "Y:"
+    with pytest.raises(ToolError, match="outside"):
+        Workspace(str(tmp_path)).resolve_upload_source(other + "\\x.txt", C.Config())
 
 
 SA = {"type": "service_account", "private_key": "k", "client_email": "a@b.iam.gserviceaccount.com"}

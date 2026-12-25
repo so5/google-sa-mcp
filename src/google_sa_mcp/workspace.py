@@ -22,7 +22,11 @@ class Workspace:
 
     def resolve_upload_source(self, path: str, cfg: Config) -> str:
         real = os.path.realpath(path if os.path.isabs(path) else os.path.join(self.root, path))
-        if os.path.commonpath([self.root, real]) != self.root:
+        try:
+            inside = os.path.commonpath([self.root, real]) == self.root
+        except ValueError:    # Windows: another drive
+            inside = False
+        if not inside:
             raise ToolError(f"{path!r} is outside the workspace")
         if not os.path.isfile(real):
             raise ToolError(f"{path!r} is not a regular file")
