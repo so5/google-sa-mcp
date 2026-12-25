@@ -85,7 +85,7 @@ They target existing shared documents. Deleting documents, and deleting tabs, sh
 | | `sheets_append` | Append rows |
 | | `sheets_batch_update` | `spreadsheet_id`, `requests`. Apply allowed request types together |
 | | `sheets_create` | `folder_id`, `name`. Shared drives only |
-| Slides | `slides_read` | List slides with each slide's text and object IDs |
+| Slides | `slides_read` | List slides with each slide's text and object IDs, plus the ID and text of the speaker notes (write them with `insertText` / `deleteText` in `slides_batch_update`) |
 | | `slides_replace_text` | Replace a string |
 | | `slides_batch_update` | `presentation_id`, `requests`. Apply allowed request types together |
 | | `slides_create` | `folder_id`, `name`. Shared drives only |

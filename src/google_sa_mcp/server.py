@@ -247,7 +247,9 @@ def build_server(app: App) -> MCPServer:
     # --- Slides ---
     @tool(read=True)
     def slides_read(presentation_id: SlidesId) -> str:
-        """List the slides with object IDs and the text of each element."""
+        """List the slides with object IDs and the text of each element, including each slide's speaker notes.
+        To write notes, send insertText to the speaker notes objectId with slides_batch_update (to replace
+        existing notes, send deleteText with textRange type ALL first; not when they are empty)."""
         return office.slides_read(app, presentation_id)
 
     @tool(read=False)

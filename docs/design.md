@@ -85,7 +85,7 @@
 | | `sheets_append` | 末尾に行を追加 |
 | | `sheets_batch_update` | `spreadsheet_id`、`requests`。許可した種類のリクエストを、まとめて適用する |
 | | `sheets_create` | `folder_id`、`name`。共有ドライブの中だけ |
-| スライド | `slides_read` | スライドの一覧と、各スライドのテキストと、オブジェクトの ID |
+| スライド | `slides_read` | スライドの一覧と、各スライドのテキストと、オブジェクトの ID。発表者ノートの ID と本文も出す(書き込みは `slides_batch_update` の `insertText` / `deleteText`) |
 | | `slides_replace_text` | 文字列を置換 |
 | | `slides_batch_update` | `presentation_id`、`requests`。許可した種類のリクエストを、まとめて適用する |
 | | `slides_create` | `folder_id`、`name`。共有ドライブの中だけ |

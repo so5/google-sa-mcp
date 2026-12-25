@@ -276,3 +276,17 @@ def test_every_argument_has_a_description_and_drive_search_says_what_it_cannot_d
     search = tools["drive_search"]
     assert "OR" in search.input_schema["properties"]["name"]["description"]
     assert "once per word" in search.description
+
+
+def test_slides_text_shows_where_speaker_notes_are_and_what_they_say():
+    def slide(oid, elements):
+        return {"objectId": oid, "pageElements": [], "slideProperties": {"notesPage": {
+            "notesProperties": {"speakerNotesObjectId": f"{oid}_notes"}, "pageElements": elements}}}
+
+    written = slide("p1", [
+        {"objectId": "p1_thumb", "shape": {}},
+        {"objectId": "p1_notes", "shape": {"text": {"textElements": [{"textRun": {"content": "読み上げる\n"}}]}}}])
+    out = office.slides_text({"slides": [written, slide("p2", []), {"objectId": "p3"}]})
+    assert "[p1_notes] speaker notes: 読み上げる" in out
+    assert "[p2_notes] speaker notes: (empty)" in out
+    assert out.count("speaker notes") == 2

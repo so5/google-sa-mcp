@@ -139,6 +139,17 @@ def _shape_text(el: dict) -> str:
     return "".join(r.get("textRun", {}).get("content", "") for r in runs).strip()
 
 
+def _speaker_notes(slide: dict) -> "tuple[str, str] | None":
+    """(objectId of the slide's speaker-notes shape, its text). The id is what insertText / deleteText
+    take; the shape itself is absent until something has been written to it."""
+    page = (slide.get("slideProperties") or {}).get("notesPage") or {}
+    notes_id = (page.get("notesProperties") or {}).get("speakerNotesObjectId")
+    if not notes_id:
+        return None
+    shape = next((el for el in page.get("pageElements", []) if el.get("objectId") == notes_id), {})
+    return notes_id, _shape_text(shape)
+
+
 def slides_text(pres: dict) -> str:
     out = []
     for i, slide in enumerate(pres.get("slides", []), 1):
@@ -147,6 +158,9 @@ def slides_text(pres: dict) -> str:
             kind = next((k for k in ("shape", "table", "image", "line", "sheetsChart", "video") if k in el), "?")
             text = _shape_text(el) if kind == "shape" else ""
             out.append(f"  [{el['objectId']}] {kind}" + (f": {text}" if text else ""))
+        notes = _speaker_notes(slide)
+        if notes:
+            out.append(f"  [{notes[0]}] speaker notes: {notes[1] or '(empty)'}")
     return "\n".join(out)
 
 
