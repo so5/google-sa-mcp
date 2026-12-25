@@ -113,6 +113,10 @@ def test_workspace_upload_rules(tmp_path):
     (tmp_path / ".git").mkdir()
     (tmp_path / ".git" / "c.txt").write_text("x")
     (tmp_path / "my-secret-notes.txt").write_text("x")
+    (tmp_path / ".SSH").mkdir()
+    (tmp_path / ".SSH" / "c.txt").write_text("x")
+    with pytest.raises(ToolError, match="upload_deny"):
+        ws.resolve_upload_source(".SSH/c.txt", cfg)
     out = tmp_path.parent / "outside.txt"
     out.write_text("x")
     (tmp_path / "link").symlink_to(out)

@@ -31,7 +31,8 @@ class Workspace:
         if not os.path.isfile(real):
             raise ToolError(f"{path!r} is not a regular file")
         parts = os.path.relpath(real, self.root).split(os.sep)
-        if set(cfg.upload_deny_dirs).intersection(parts[:-1]):
+        # Case-insensitively: on macOS and Windows ".SSH" opens ".ssh".
+        if {d.lower() for d in cfg.upload_deny_dirs}.intersection(p.lower() for p in parts[:-1]):
             raise ToolError(f"refusing to upload from {os.sep.join(parts[:-1])!r} (upload_deny)")
         base = os.path.basename(real).lower()
         if any(fnmatch.fnmatch(base, pat.lower()) for pat in cfg.upload_deny_names):
