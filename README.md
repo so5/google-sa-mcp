@@ -6,7 +6,8 @@ Google Drive、ドキュメント、スプレッドシート、スライドの M
 - **特徴:** アクセスの境界は、Google ドライブの共有です。サービスアカウント(SA)に共有したものだけが見えます。閲覧者なら読み取りだけ、コメント可ならコメントだけ、編集者なら編集もできます。
 - 取り返しのつかない操作(削除、共有権限の変更、メール送信)は実装しません。
 - 紹介: [docs/overview.md](docs/overview.md)(English: [overview.en.md](docs/overview.en.md))。
-- 設計は [docs/scope.md](docs/scope.md)、[docs/design.md](docs/design.md)。ツールは 30 個(Drive 15、Docs 4、Sheets 6、Slides 4 など)。
+- **はじめて使う人向け:** [セットアップガイド](docs/setup.md)(Mac / Windows / Linux)。実機での動作確認の手順は [docs/test.md](docs/test.md)。
+- 設計は [docs/scope.md](docs/scope.md)、[docs/design.md](docs/design.md)。ツールは 30 個(Drive 16、Docs 4、Sheets 6、Slides 4)。
 
 ## 使い方
 
@@ -22,11 +23,11 @@ google-sa-mcp --profile NAME --workspace /absolute/path/of/the/project
   - `"log_errors": true`(デバッグ用。既定は `false`): 失敗した呼び出しの記録(`actions.log`)に、エラーの本文(`error`、2000 文字まで)を残します。成功した呼び出しの中身は残しません。秘密鍵・アクセストークン・URL のクエリの形のものは伏せますが、Google API のエラーにはリクエストの一部(文書の本文の断片など)が含まれることがあり、それは残ります。`actions.log` はエージェントが書ける場所にあり得るので、この内容を信頼して処理する仕組みは作らないでください。
 - エージェントへの登録の例(agy の `.agents/mcp_config.json`): `{"mcpServers": {"google-sa-mcp": {"command": "/path/to/.venv/bin/google-sa-mcp", "args": ["--profile", "NAME", "--workspace", "/path/to/project"]}}}`
 
-SA は自分の容量を持たないため、**マイドライブには新規作成とコピーができません**(共有ドライブの中だけ)。人が空のファイルを作って SA に編集者で共有し、SA が更新する使い方が基本です。詳しくは [docs/scope.md](docs/scope.md)。
+SA は自分の容量を持たないため、**マイドライブには新規作成とコピーができません**(共有ドライブの中だけ)。人が空のファイルを作って SA に編集者で共有し、SA が更新する使い方が基本です。予備の空ファイルを用意しておけば、エージェントが改名と移動をして使えます。詳しくは [docs/scope.md](docs/scope.md)。
 
 テスト: `pip install -e '.[test]' && pytest`。
 
-(English: a service-account-only MCP server for Google Drive, Docs, Sheets and Slides. Access is bounded by Drive sharing. Run `google-sa-mcp --profile NAME --workspace /abs/path` over stdio; see docs/design.en.md. An SA cannot create or copy files in My Drive, only inside shared drives.)
+(English: a service-account-only MCP server for Google Drive, Docs, Sheets and Slides. Access is bounded by Drive sharing. Run `google-sa-mcp --profile NAME --workspace /abs/path` over stdio; see docs/design.en.md; the setup guide docs/setup.md is in Japanese. An SA cannot create or copy files in My Drive, only inside shared drives.)
 
 ## License
 MIT

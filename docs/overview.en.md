@@ -19,7 +19,7 @@ google-sa-mcp runs on a **service account (SA) key alone**.
 
 | Area | Main operations |
 |---|---|
-| Drive (15 tools) | list, search (shared drives included), read, download, export to PDF, make folders, upload, update, rename, move, copy, read/write/resolve comments |
+| Drive (16 tools) | list, search (shared drives included), read, download, export to PDF, make folders, upload, update, rename, move, copy, read/write/resolve comments |
 | Docs (4) | read, replace text, `batchUpdate` (formatting, tables, headings, headers/footers, ...), create |
 | Sheets (6) | tab info, read, write, append, `batchUpdate` (add tabs, conditional formatting, charts, pivot tables, data validation, ...), create |
 | Slides (4) | read, replace text, `batchUpdate` (add/reorder slides, shapes, tables, speaker notes, ...), create |
@@ -35,11 +35,13 @@ google-sa-mcp runs on a **service account (SA) key alone**.
 
 ## Limitations
 
-- An SA has no storage quota, so it **cannot create or copy files in My Drive** (it can inside shared drives). In My Drive the pattern is: a person creates an empty file, shares it with the SA as Editor, and the SA updates it.
+- An SA has no storage quota, so it **cannot create or copy files in My Drive** (it can inside shared drives). In My Drive the pattern is: a person creates an empty file, shares it with the SA as Editor, and the SA updates it. With a few spare empty files prepared, the agent can rename and move one into place itself.
 - Suggesting-mode edits in Docs cannot be created through the API; use comments instead.
 - Gmail and Calendar are out of scope (they need a user OAuth token).
 
 ## Quick start
+
+A step-by-step [setup guide](setup.md) is available (in Japanese). In short:
 
 ```
 pip install .
