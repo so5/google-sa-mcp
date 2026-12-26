@@ -1,4 +1,6 @@
 """Google API clients for a service account. Read tools use read-only scopes; write tools use write scopes."""
+import threading
+
 from googleapiclient.http import HttpRequest
 
 from .config import Profile, fetch_credential_info
@@ -23,24 +25,30 @@ class ReadRequest(HttpRequest):
 
 
 class Services:
-    """Builds (and caches) API clients. The key is fetched once, on first use."""
+    """Builds (and caches) API clients. The key is fetched once, on first use.
+
+    The cache is per thread: tools run in worker threads, and a client's HTTP connection (httplib2) is not
+    thread-safe. Shared, two calls at once broke the connection or crashed the process."""
 
     def __init__(self, profile: Profile, cdir: str):
         self._profile, self._cdir = profile, cdir
         self._info = None
-        self._cache = {}
+        self._info_lock = threading.Lock()
+        self._local = threading.local()
 
     def get(self, service: str, write: bool = False):
         key = (service, write)
-        if key not in self._cache:
+        cache = self._local.__dict__.setdefault("cache", {})
+        if key not in cache:
             from google.oauth2 import service_account
             from googleapiclient.discovery import build
 
-            if self._info is None:
-                self._info = fetch_credential_info(self._profile, self._cdir)
+            with self._info_lock:
+                if self._info is None:
+                    self._info = fetch_credential_info(self._profile, self._cdir)
             creds = service_account.Credentials.from_service_account_info(
                 self._info, scopes=[SCOPES[service][1 if write else 0]])
             name, version = API[service]
-            self._cache[key] = build(name, version, credentials=creds, cache_discovery=False,
+            cache[key] = build(name, version, credentials=creds, cache_discovery=False,
                                      requestBuilder=HttpRequest if write else ReadRequest)
-        return self._cache[key]
+        return cache[key]
