@@ -9,6 +9,7 @@ NO_QUOTA_GUIDANCE = (
     "A service account has no storage quota, so it cannot create (or copy) files in My Drive. "
     "Ask a human to create an empty file in the shared folder first (or make the copy), "
     "share it with the service account as Editor, then request an update of that file. "
+    "A new Doc, Sheet or Slides file is not saved to Drive until it is given a title; tell the human so. "
     "If the human has set aside spare empty files for this (ask, or look only in the folder they named), "
     "take one of the right type: rename it (drive_rename), move it where it belongs (drive_move), then edit it. "
     "Creating and copying work only inside a shared drive."

@@ -82,8 +82,8 @@ The upload source (`local_path`) must be a regular file inside `--workspace` tha
 
 A service account (SA) has no storage quota, so in My Drive it can neither create nor copy files (it would own them). The refusal and the server instructions tell the agent:
 
-- A person creates an empty file, shares it with the SA as Editor, and the SA writes the content.
-- If a person keeps a few **spare empty files** of each type, the agent can take one, give it its name and place with `drive_rename` and `drive_move`, and edit it, without asking each time. Keep the spare files inside a folder shared with the SA. Renaming and moving have been verified on a real account; the whole sequence has not been run end to end ([#7](https://github.com/so5/google-sa-mcp/issues/7)).
+- A person creates an empty file, shares it with the SA as Editor, and the SA writes the content. A Doc, Sheet or Slides file newly created on the web is not saved to Drive until its title is changed (until then the save status icon is not shown; checked 2026-12-26).
+- If a person keeps a few **spare empty files** of each type, the agent can take one, give it its name and place with `drive_rename` and `drive_move`, and edit it, without asking each time. Keep the spare files inside a folder shared with the SA. Moving, renaming and editing in sequence has been verified on a real account (with a Slides file, 2026-12-26).
 
 ## Docs, Sheets and Slides tools (14)
 
