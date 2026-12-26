@@ -142,7 +142,28 @@ def export_pdf(app, file_id: str) -> str:
     data = _download(service.files().export_media(fileId=fid, mimeType="application/pdf"))
     _check_size(app, len(data))
     name = m["name"] if m["name"].lower().endswith(".pdf") else m["name"] + ".pdf"
-    return app.workspace.save_download(name, data)
+    path = app.workspace.save_download(name, data)
+    if m["mimeType"] != NATIVE_MIMES["spreadsheet"]:
+        return path
+    return path + _all_tabs_note(app, fid)
+
+
+def _all_tabs_note(app, fid: str) -> str:
+    """Said in the result, not only in the tool description, so that the agent does not hand over
+    the whole spreadsheet as if it were the one tab that was asked for."""
+    try:
+        res = app.services.get("sheets").spreadsheets().get(
+            spreadsheetId=fid, fields="sheets.properties(title,hidden)").execute()
+        tabs = [json.dumps(p["title"], ensure_ascii=False) + (" (hidden, may be left out)" if p.get("hidden") else "")
+                for p in (s["properties"] for s in res["sheets"])]
+    except Exception:  # the PDF is saved; the tab names are only a help
+        tabs = []
+    if len(tabs) == 1:
+        return ""
+    names = f" Tabs in order: {', '.join(tabs)}." if tabs else ""
+    return ("\nNote: this PDF is the whole spreadsheet; there is no per-tab export." + names +
+            " If only some of it was asked for, cut those pages out of this PDF. If you cannot, "
+            "tell the user that the file holds all tabs.")
 
 
 _COMMENT_FIELDS = ("comments(id,content,resolved,createdTime,author(displayName),quotedFileContent(value),"

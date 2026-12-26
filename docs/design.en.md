@@ -64,7 +64,7 @@ Default `upload_deny`: `.env*`, `*.pem`, `*.key`, `*.p12`, `id_rsa*`, `id_ed2551
 | `drive_meta` | `file_id` | Metadata |
 | `drive_read` | `file_id` | Return as text (Docs and Slides as text, Sheets as CSV of the first tab, otherwise anything readable as text) |
 | `drive_download` | `file_id` | Save to `<workspace>/scratch/gdrive/` and return the path (Docs and Slides as PDF, Sheets as xlsx) |
-| `drive_export_pdf` | `file_id` | Export a Doc, Sheet or Slides file to PDF. A spreadsheet includes all tabs. Google refuses above 10 MB (explained as not a permission error) |
+| `drive_export_pdf` | `file_id` | Export a Doc, Sheet or Slides file to PDF. Always the whole file; a spreadsheet includes all tabs (with several tabs, the result lists them and says to cut out the pages needed). Google refuses above 10 MB (explained as not a permission error) |
 | `drive_comments_list` | `file_id` | Comments and replies, including whether resolved |
 | `drive_comment_add` | `file_id`, `content` | Add a comment; works with "Commenter" sharing |
 | `drive_comment_reply` | `file_id`, `comment_id`, `content` | Reply |

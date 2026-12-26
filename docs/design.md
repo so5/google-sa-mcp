@@ -64,7 +64,7 @@
 | `drive_meta` | `file_id` | メタデータ |
 | `drive_read` | `file_id` | テキストで返す(ドキュメントとスライドはテキスト、スプレッドシートは最初のタブの CSV、ほかはテキストとして読めるもの) |
 | `drive_download` | `file_id` | `<workspace>/scratch/gdrive/` に保存してパスを返す(ドキュメントとスライドは PDF、スプレッドシートは xlsx) |
-| `drive_export_pdf` | `file_id` | ドキュメント、スプレッドシート、スライドを PDF に書き出す。スプレッドシートは全タブが入る。10 MB を超えると Google が拒否する(権限のエラーではないと案内する) |
+| `drive_export_pdf` | `file_id` | ドキュメント、スプレッドシート、スライドを PDF に書き出す。常にファイル全体で、スプレッドシートは全タブが入る(タブが複数なら、返答でタブ名を示し、必要なページを切り出すよう案内する)。10 MB を超えると Google が拒否する(権限のエラーではないと案内する) |
 | `drive_comments_list` | `file_id` | コメントと返信の一覧(解決済みかどうかを含む) |
 | `drive_comment_add` | `file_id`、`content` | コメントを付ける。「閲覧者(コメント可)」の共有でも通る |
 | `drive_comment_reply` | `file_id`、`comment_id`、`content` | 返信する |

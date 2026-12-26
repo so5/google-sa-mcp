@@ -103,8 +103,25 @@ def test_export_pdf_rejects_non_native_and_saves(tmp_path, monkeypatch):
         drive.export_pdf(make_app(tmp_path, drive=svc), FID)
     svc = drive_service({"name": "Report", "mimeType": "application/vnd.google-apps.spreadsheet"})
     monkeypatch.setattr(drive, "_download", lambda req: b"%PDF-1")
-    path = drive.export_pdf(make_app(tmp_path, drive=svc), FID)
+    path = drive.export_pdf(make_app(tmp_path, drive=svc), FID).splitlines()[0]
     assert path.endswith(os.path.join("scratch", "gdrive", "Report.pdf")) and open(path, "rb").read() == b"%PDF-1"
+
+
+def test_export_pdf_says_a_spreadsheet_comes_whole(tmp_path, monkeypatch):
+    drv = drive_service({"name": "Report", "mimeType": drive.NATIVE_MIMES["spreadsheet"]})
+    monkeypatch.setattr(drive, "_download", lambda req: b"%PDF-1")
+    sheets = MagicMock()
+    execute = sheets.spreadsheets().get().execute
+    app = make_app(tmp_path, drive=drv, sheets=sheets)
+    execute.return_value = {"sheets": [{"properties": {"title": "Jan"}},
+                                       {"properties": {"title": "Feb", "hidden": True}}]}
+    out = drive.export_pdf(app, FID)
+    assert 'no per-tab export. Tabs in order: "Jan", "Feb" (hidden, may be left out).' in out
+    execute.return_value = {"sheets": [{"properties": {"title": "Jan"}}]}
+    assert "Note" not in drive.export_pdf(app, FID)
+    execute.side_effect = RuntimeError("boom")
+    out = drive.export_pdf(app, FID)
+    assert "no per-tab export" in out and "Tabs in order" not in out
 
 
 def test_read_truncates(tmp_path, monkeypatch):
