@@ -34,7 +34,8 @@ OAuth のユーザートークンは、ユーザーの Drive 全体に届くた�
 
 - **新しいファイルの作成、アップロード、コピーは、共有ドライブの中だけ**です。SA は自分のストレージ容量を持たないので、マイドライブではファイルを所有できません(`403 storageQuotaExceeded`)。フォルダの作成は、マイドライブでもできます。
   - 人が空のファイル(予備を含む)を作って SA に「編集者」で共有すれば、SA はその中身を書けます。予備のファイルは、改名と移動で目的の場所に置けます([design.md](design.md))。
-  - 共有ドライブは、対応するエディションの Google Workspace が必要です。個人の Gmail アカウントでは作れません。
+  - 共有ドライブは Google Workspace の機能で、個人の Gmail アカウントでは作れません。Business エディションでは、Starter を含めて作成できます(Starter は共有の詳細な設定などが限られます。[エディションの比較](https://knowledge.workspace.google.com/admin/getting-started/editions/compare-business-editions)、2026-12-26 確認)。
+  - 作成できるかは管理者の設定次第です: 管理コンソール → アプリ → Google Workspace → ドライブとドキュメント → 共有設定 → 共有ドライブの作成([公式ヘルプ](https://knowledge.workspace.google.com/admin/drive/allow-users-to-create-shared-drives))。SA のメールアドレスは組織の外のアドレスなので、組織外のユーザーを共有ドライブに入れない設定では、メンバーに追加できない可能性があります(公式ヘルプに SA の記載はなく、推測です)。
 - マイドライブの人所有のファイルは、移動(所有者は変わらない)と中身の更新ができます。
 - ドキュメントの「提案モード」の編集は、API で作れません。代わりにコメントを使います。
 - 既存のスライドのレイアウトは、変更できません(Google が拒否します)。レイアウトを指定して、スライドを作り直します。

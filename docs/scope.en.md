@@ -34,7 +34,8 @@ Irreversible operations, and operations that would open a route to carry informa
 
 - **Creating, uploading and copying files works only inside shared drives.** An SA has no storage quota, so it cannot own files in My Drive (`403 storageQuotaExceeded`). Creating folders works in My Drive too.
   - If a person creates an empty file (spares included) and shares it with the SA as "Editor", the SA can write its content. Spare files can be put in place by renaming and moving them ([design.en.md](design.en.md)).
-  - Shared drives need a supporting Google Workspace edition; personal Gmail accounts cannot create them.
+  - Shared drives are a Google Workspace feature; personal Gmail accounts cannot create them. All Business editions, Starter included, can create them (Starter has fewer sharing controls; [edition comparison](https://knowledge.workspace.google.com/admin/getting-started/editions/compare-business-editions), checked 2026-12-26).
+  - Whether users may create them is up to the administrator: Admin console → Apps → Google Workspace → Drive and Docs → Sharing settings → Shared drive creation ([help page](https://knowledge.workspace.google.com/admin/drive/allow-users-to-create-shared-drives)). An SA's address is outside your organization, so a setting that keeps outside users out of shared drives may prevent adding it (an inference; the help page does not mention service accounts).
 - Human-owned files in My Drive can be moved (the owner does not change) and their content updated.
 - Suggesting-mode edits in Docs cannot be created through the API; comments are used instead.
 - The layout of an existing slide cannot be changed (Google refuses it); create the slide again with the wanted layout.
