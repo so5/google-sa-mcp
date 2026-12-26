@@ -4,6 +4,7 @@ import json
 import mimetypes
 import os
 
+from .auth import READ_RETRIES
 from .errors import NO_QUOTA_GUIDANCE, ToolError
 from .ids import extract_id
 
@@ -59,7 +60,7 @@ def _download(request) -> bytes:
     downloader = MediaIoBaseDownload(buf, request)
     done = False
     while not done:
-        _, done = downloader.next_chunk()
+        _, done = downloader.next_chunk(num_retries=READ_RETRIES)
     return buf.getvalue()
 
 

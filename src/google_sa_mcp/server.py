@@ -83,7 +83,8 @@ def build_server(app: App) -> MCPServer:
     mcp = MCPServer("google-sa-mcp", instructions=(
         "Google Drive, Docs, Sheets and Slides for a service account. The service account sees only what a human "
         "shared with it. It has no storage quota: it cannot create files in My Drive (creating/copying works only "
-        "in a shared drive); ask a human to create an empty file and share it as Editor. Docs, Sheets and Slides "
+        "in a shared drive); ask a human to create an empty file and share it as Editor, or, if they keep spare "
+        "empty files for this, rename and move one of those. Docs, Sheets and Slides "
         "files are edited with the docs_*, sheets_* and slides_* tools, not drive_update."))
 
     def tool(fn=None, *, read: bool):

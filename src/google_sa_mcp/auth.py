@@ -1,4 +1,6 @@
 """Google API clients for a service account. Read tools use read-only scopes; write tools use write scopes."""
+from googleapiclient.http import HttpRequest
+
 from .config import Profile, fetch_credential_info
 
 SCOPES = {
@@ -10,6 +12,14 @@ SCOPES = {
                "https://www.googleapis.com/auth/presentations"),
 }
 API = {"drive": ("drive", "v3"), "docs": ("docs", "v1"), "sheets": ("sheets", "v4"), "slides": ("slides", "v1")}
+# Reads are repeated (exponential backoff) on 429, 5xx, rate-limit 403s and connection errors. Writes are not:
+# a batchUpdate or create that did go through would be applied twice.
+READ_RETRIES = 3
+
+
+class ReadRequest(HttpRequest):
+    def execute(self, http=None, num_retries=READ_RETRIES):
+        return super().execute(http=http, num_retries=num_retries)
 
 
 class Services:
@@ -31,5 +41,6 @@ class Services:
             creds = service_account.Credentials.from_service_account_info(
                 self._info, scopes=[SCOPES[service][1 if write else 0]])
             name, version = API[service]
-            self._cache[key] = build(name, version, credentials=creds, cache_discovery=False)
+            self._cache[key] = build(name, version, credentials=creds, cache_discovery=False,
+                                     requestBuilder=HttpRequest if write else ReadRequest)
         return self._cache[key]
