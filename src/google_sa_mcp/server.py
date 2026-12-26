@@ -251,7 +251,11 @@ def build_server(app: App) -> MCPServer:
     def slides_read(presentation_id: SlidesId) -> str:
         """List the slides with object IDs and the text of each element, including each slide's speaker notes.
         To write notes, send insertText to the speaker notes objectId with slides_batch_update (to replace
-        existing notes, send deleteText with textRange type ALL first; not when they are empty)."""
+        existing notes, send deleteText with textRange type ALL first; not when they are empty).
+        The masters and layouts follow the slides. To restyle every slide, edit the master with
+        slides_batch_update: colors with updatePageProperties (fields "colorScheme", all 12 listed colors, each
+        {type, color: {red, green, blue}}), fonts with updateTextStyle on its placeholders. Switching to another
+        theme is not possible through the API."""
         return office.slides_read(app, presentation_id)
 
     @tool(read=False)

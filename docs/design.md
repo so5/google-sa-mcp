@@ -101,7 +101,7 @@
 | | `sheets_append` | 表の末尾に行を追加 |
 | | `sheets_batch_update` | 許可した種類のリクエストをまとめて適用(ピボットテーブルは `updateCells`) |
 | | `sheets_create` | 空のスプレッドシートを作る(共有ドライブの中だけ) |
-| スライド | `slides_read` | スライドの一覧、各要素のテキストとオブジェクトの ID、発表者ノートの ID と本文 |
+| スライド | `slides_read` | スライドの一覧、各要素のテキストとオブジェクトの ID、発表者ノートの ID と本文、テーマを変えるためのマスター(配色、プレースホルダの ID)とレイアウトの ID |
 | | `slides_replace_text` | 文字列をすべて置換 |
 | | `slides_batch_update` | 許可した種類のリクエストをまとめて適用。発表者ノートは、ノートの ID への `insertText` / `deleteText` で書く |
 | | `slides_create` | 空のプレゼンテーションを作る(共有ドライブの中だけ) |

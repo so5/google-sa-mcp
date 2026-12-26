@@ -101,7 +101,7 @@ Reads and common simple operations are individual tools. Detailed edits (formatt
 | | `sheets_append` | Append rows to a table |
 | | `sheets_batch_update` | Apply allowed requests together (pivot tables via `updateCells`) |
 | | `sheets_create` | Create an empty spreadsheet (shared drives only) |
-| Slides | `slides_read` | Slides, each element's text and object ID, and the ID and text of the speaker notes |
+| Slides | `slides_read` | Slides, each element's text and object ID, the ID and text of the speaker notes, and the masters (color scheme, placeholder IDs) and layout IDs needed to change the theme |
 | | `slides_replace_text` | Replace every occurrence |
 | | `slides_batch_update` | Apply allowed requests together. Speaker notes are written with `insertText` / `deleteText` on the notes ID |
 | | `slides_create` | Create an empty presentation (shared drives only) |

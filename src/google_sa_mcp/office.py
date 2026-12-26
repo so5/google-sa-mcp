@@ -161,7 +161,37 @@ def slides_text(pres: dict) -> str:
         notes = _speaker_notes(slide)
         if notes:
             out.append(f"  [{notes[0]}] speaker notes: {notes[1] or '(empty)'}")
-    return "\n".join(out)
+    return "\n".join(out + _theme_lines(pres))
+
+
+# The colors of a master that updatePageProperties can set; it wants all of them at once.
+_THEME_COLORS = ("DARK1", "LIGHT1", "DARK2", "LIGHT2", "ACCENT1", "ACCENT2", "ACCENT3", "ACCENT4", "ACCENT5",
+                 "ACCENT6", "HYPERLINK", "FOLLOWED_HYPERLINK")
+
+
+def _hex(color: dict) -> str:
+    return "#" + "".join(f"{round(color.get(c, 0) * 255):02x}" for c in ("red", "green", "blue"))
+
+
+def _theme_lines(pres: dict) -> list:
+    """Masters and layouts: without their IDs the theme cannot be changed."""
+    out = []
+    for master in pres.get("masters", []):
+        name = master.get("masterProperties", {}).get("displayName", "")
+        out.append(f"--- master {name!r} (objectId: {master['objectId']})")
+        scheme = master.get("pageProperties", {}).get("colorScheme", {}).get("colors", [])
+        colors = [f"{c['type']}={_hex(c.get('color', {}))}" for c in scheme if c.get("type") in _THEME_COLORS]
+        if colors:
+            out.append("  colors: " + " ".join(colors))
+        for el in master.get("pageElements", []):
+            kind = el.get("shape", {}).get("placeholder", {}).get("type")
+            if kind:
+                out.append(f"  [{el['objectId']}] placeholder {kind}")
+    layouts = [f"{p.get('layoutProperties', {}).get('displayName', '')!r}={p['objectId']}"
+               for p in pres.get("layouts", [])]
+    if layouts:
+        out.append("--- layouts (name=objectId): " + ", ".join(layouts))
+    return out
 
 
 def slides_read(app, presentation_id: str) -> str:

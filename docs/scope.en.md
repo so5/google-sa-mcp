@@ -39,6 +39,7 @@ Irreversible operations, and operations that would open a route to carry informa
 - Human-owned files in My Drive can be moved (the owner does not change) and their content updated.
 - Suggesting-mode edits in Docs cannot be created through the API; comments are used instead.
 - The layout of an existing slide cannot be changed (Google refuses it); create the slide again with the wanted layout.
+- The API cannot apply a different theme to a presentation. The colors and fonts of the current theme can be changed for every slide by editing its master.
 - PDF export is refused by Google above 10 MB. A spreadsheet with several tabs exports all of them into one PDF.
 - Writing plain text to a Doc, Sheet or Slides file with Drive update loses formatting or fails, so it is refused; use the Docs, Sheets and Slides tools.
 - An SA shared as "Commenter" can comment but cannot change content.

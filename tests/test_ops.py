@@ -297,6 +297,19 @@ def test_every_argument_has_a_description_and_drive_search_says_what_it_cannot_d
     assert "once per word" in search.description
 
 
+def test_slides_text_lists_what_is_needed_to_change_the_theme():
+    master = {"objectId": "m1", "masterProperties": {"displayName": "Shift"},
+              "pageProperties": {"colorScheme": {"colors": [{"type": "DARK1", "color": {"red": 1, "green": 0.5}},
+                                                            {"type": "TEXT1", "color": {}}]}},
+              "pageElements": [{"objectId": "m1_t", "shape": {"placeholder": {"type": "TITLE"}}},
+                               {"objectId": "m1_deco", "shape": {}}]}
+    out = office.slides_text({"slides": [], "masters": [master],
+                              "layouts": [{"objectId": "l1", "layoutProperties": {"displayName": "Blank"}}]})
+    assert "--- master 'Shift' (objectId: m1)" in out and "colors: DARK1=#ff8000\n" in out
+    assert "[m1_t] placeholder TITLE" in out and "m1_deco" not in out
+    assert "'Blank'=l1" in out
+
+
 def test_slides_text_shows_where_speaker_notes_are_and_what_they_say():
     def slide(oid, elements):
         return {"objectId": oid, "pageElements": [], "slideProperties": {"notesPage": {
