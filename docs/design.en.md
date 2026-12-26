@@ -6,7 +6,7 @@ It started by carrying the behavior of `tools/gdrive_cli.py` of [agy-slack-bridg
 ## Basics
 
 - Python (3.11 or later) with the official `mcp` SDK, over stdio. Runs on Linux, macOS and Windows (checked in CI).
-- Launch: `google-sa-mcp --profile NAME --workspace DIR`. The environment variable `GOOGLE_SA_MCP_CONFIG_DIR` overrides the config directory.
+- Launch: `google-sa-mcp --profile NAME --workspace DIR`. The environment variable `GOOGLE_SA_MCP_CONFIG_DIR` overrides the config directory. `--key-file <absolute path of the key>` can be given instead of a profile (used by the [MCPB bundle](mcpb.en.md)).
 - `--workspace` is the range in which local files may be read or written, **required (absolute path)**. agy starts MCP servers in agy's own current directory, not the project directory, so the current directory is not relied on.
 
 ## Configuration

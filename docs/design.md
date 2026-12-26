@@ -6,7 +6,7 @@
 ## 前提
 
 - Python(3.11 以上)と公式の `mcp` SDK、stdio。Linux、macOS、Windows で動く(CI で確認)。
-- 起動: `google-sa-mcp --profile NAME --workspace DIR`。環境変数 `GOOGLE_SA_MCP_CONFIG_DIR` で設定ディレクトリを上書きする。
+- 起動: `google-sa-mcp --profile NAME --workspace DIR`。環境変数 `GOOGLE_SA_MCP_CONFIG_DIR` で設定ディレクトリを上書きする。 プロファイルの代わりに `--key-file <鍵ファイルの絶対パス>` でも起動できる([MCPB バンドル](mcpb.md)で使う)。
 - `--workspace` は、ローカルのファイルを読み書きしてよい範囲で、**必須(絶対パス)**。agy は MCP を、プロジェクトのディレクトリではなく agy 自身のカレントディレクトリで起動するため、カレントディレクトリには頼らない。
 
 ## 設定

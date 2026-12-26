@@ -4,11 +4,13 @@ import json
 import os
 import sys
 
+import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 
-def test_server_starts_over_stdio_and_lists_its_tools(tmp_path):
+@pytest.mark.parametrize("key_file", [False, True])
+def test_server_starts_over_stdio_and_lists_its_tools(tmp_path, key_file):
     cdir, work = tmp_path / "config", tmp_path / "work space"
     (cdir / "profiles").mkdir(parents=True)
     work.mkdir()
@@ -17,9 +19,10 @@ def test_server_starts_over_stdio_and_lists_its_tools(tmp_path):
     profile = cdir / "profiles" / "default.json"
     profile.write_text(json.dumps({"credentials": {"file": "sa-key.json"}}), encoding="utf-8")
     profile.chmod(0o600)
+    key = ["--key-file", str(cdir / "sa-key.json")] if key_file else ["--profile", "default"]
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "google_sa_mcp", "--profile", "default", "--workspace", str(work)],
+        args=["-m", "google_sa_mcp", *key, "--workspace", str(work)],
         env={**os.environ, "GOOGLE_SA_MCP_CONFIG_DIR": str(cdir)})
 
     async def names():

@@ -1,0 +1,38 @@
+{
+  "manifest_version": "0.4",
+  "name": "google-sa-mcp",
+  "display_name": "Google Drive (service account)",
+  "version": "0.1.0",
+  "description": "Google Drive, Docs, Sheets and Slides with a service account: the AI sees only what you shared with it.",
+  "author": { "name": "so5", "url": "https://github.com/so5" },
+  "repository": { "type": "git", "url": "https://github.com/so5/google-sa-mcp" },
+  "license": "MIT",
+  "server": {
+    "type": "uv",
+    "entry_point": "server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "server.py",
+               "--key-file", "${user_config.key_file}", "--workspace", "${user_config.workspace}"]
+    }
+  },
+  "user_config": {
+    "key_file": {
+      "type": "file",
+      "title": "サービスアカウントの鍵ファイル / Service account key",
+      "description": "ダウンロードした JSON ファイル / The JSON key file you downloaded",
+      "required": true
+    },
+    "workspace": {
+      "type": "directory",
+      "title": "作業フォルダ / Working folder",
+      "description": "AI がファイルを保存・読み込みできる、このパソコン上の唯一のフォルダ / The only local folder the AI may read files from and save to",
+      "required": true
+    }
+  },
+  "tools_generated": true,
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "python": ">=3.11" }
+  }
+}
