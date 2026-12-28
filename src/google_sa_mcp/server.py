@@ -85,7 +85,10 @@ def build_server(app: App) -> MCPServer:
         "shared with it. It has no storage quota: it cannot create files in My Drive (creating/copying works only "
         "in a shared drive); ask a human to create an empty file and share it as Editor, or, if they keep spare "
         "empty files for this, rename and move one of those. Docs, Sheets and Slides "
-        "files are edited with the docs_*, sheets_* and slides_* tools, not drive_update."))
+        "files are edited with the docs_*, sheets_* and slides_* tools, not drive_update. Apps Script cannot be "
+        "added to or changed in a file (the Apps Script API does not work with service accounts): when a script is "
+        "wanted, give the user the code and the steps to paste it in (Extensions > Apps Script) and let them read it "
+        "before running it; consider whether a formula would do instead."))
 
     def tool(fn=None, *, read: bool):
         def register(f):

@@ -38,6 +38,7 @@ Irreversible operations, and operations that would open a route to carry informa
   - Whether users may create them is up to the administrator: Admin console → Apps → Google Workspace → Drive and Docs → Sharing settings → Shared drive creation ([help page](https://knowledge.workspace.google.com/admin/drive/allow-users-to-create-shared-drives)). An SA's address is outside your organization, so a setting that keeps outside users out of shared drives may prevent adding it (an inference; the help page does not mention service accounts).
 - Human-owned files in My Drive can be moved (the owner does not change) and their content updated.
 - Suggesting-mode edits in Docs cannot be created through the API; comments are used instead.
+- **Apps Script (macros) cannot be added or changed.** The Apps Script API [does not work with service accounts](https://developers.google.com/apps-script/api/concepts) (checked 2026-12-28). Have the AI write the code and paste it in yourself under Extensions → Apps Script. Read it before running it (a script runs with your permissions and can send data elsewhere).
 - The layout of an existing slide cannot be changed (Google refuses it); create the slide again with the wanted layout.
 - The API cannot apply a different theme to a presentation. The colors and fonts of the current theme can be changed for every slide by editing its master.
 - PDF export is refused by Google above 10 MB. A spreadsheet with several tabs exports all of them into one PDF.
